@@ -745,16 +745,18 @@ function bindLogin(){
   if(o)o.onclick=()=>sb.auth.signOut();
 }
 
-let tbStarted=false;
-async function startData(session){
-  if(tbStarted)return;
+// 登入後 Supabase 可能連發兩次通知（INITIAL_SESSION、SIGNED_IN），只讓第一次啟動
+let tbStarting=null;
+function startData(session){return tbStarting||(tbStarting=startDataOnce(session))}
+async function startDataOnce(session){
   S.authEmail=session.user.email;
   const{data:mine,error:me}=await sb.from('testbench_members').select('user_id').eq('user_id',session.user.id).maybeSingle();
   if(me||!mine){S.dbState='notMember';render();return}
-  tbStarted=true;S.dbState='loading';render();
+  S.dbState='loading';render();
   const db=makeDb(sb);
-  try{await db.loadAll()}catch(e){S.dbState='none';render();return}
-  db.subscribe();
+  try{await db.loadAll()}catch(e){console.error('[testbench] load',e);S.dbState='none';render();return}
+  // 即時同步失敗不影響讀寫，只是要手動重新整理才看到別人的更新
+  try{db.subscribe()}catch(e){console.error('[testbench] realtime',e)}
   S.db=db;let ready=0;const done=()=>{if(++ready>=3&&S.dbState==='loading'){S.dbState='ok';render();if(!store.get('tourDone')&&S.versions.length)setTimeout(startTour,400)}};
   const onErr=()=>{S.dbState='none';render()};
   db.collection('cats').orderBy('order').onSnapshot(s=>{S.cats=s.docs.map(x=>x.data());done();soft()},onErr);
@@ -772,7 +774,7 @@ function soft(){if(S.dbState!=='ok'||S.editing||tourEls)return;if(document.activ
   sb=window.supabase.createClient(cfg.url,cfg.key);
   sb.auth.onAuthStateChange((event,session)=>{
     if(event==='SIGNED_OUT'){location.reload();return}
-    if(session)startData(session).catch(()=>{S.dbState='none';render()});
+    if(session)startData(session).catch(e=>{console.error('[testbench] start',e);S.dbState='none';render()});
   });
   const{data:{session}}=await sb.auth.getSession();
   if(!session){S.dbState='login';render()}
