@@ -1,0 +1,783 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+
+<title>經選測試台</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 版面：頂部列（品牌／分頁／驗收版本／測試員）＋單欄工作區；手機改底部分頁列 */
+:root{
+  --bg:#f3f4f1;--surface:#ffffff;--sunk:#e9ebe6;--line:#d7dad3;--ink:#1d2321;--muted:#5d6661;--faint:#8a928d;
+  --accent:#1f4d45;--accent-ink:#ffffff;--accent-soft:#dcebe6;
+  --pass:#3c8a4e;--part:#d49a1c;--fail:#c4473d;--retest:#5966cf;--todo:#c9cdc6;
+  --pass-soft:#e1f0e3;--part-soft:#faefd6;--fail-soft:#f8e1de;--retest-soft:#e5e7fa;--todo-soft:#eceee9;
+  --pass-ink:#245c31;--part-ink:#7a560a;--fail-ink:#8c2b23;--retest-ink:#323d97;--todo-ink:#5d6661;
+  --h1:#1f4d45;--h2:#7c9a5b;--h3:#c98a2b;--h4:#8d6fb8;
+  --f-body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917;--surface:#1c2220;--sunk:#232a27;--line:#323a37;--ink:#e6ebe8;--muted:#a3ada8;--faint:#7c8682;
+  --accent:#7cc4b3;--accent-ink:#0f1f1b;--accent-soft:#1f3631;
+  --pass:#5cb36f;--part:#e2b04a;--fail:#e2685d;--retest:#8b96ec;--todo:#3b4440;
+  --pass-soft:#1d3323;--part-soft:#3a2f14;--fail-soft:#3d2120;--retest-soft:#262b4d;--todo-soft:#262d2a;
+  --pass-ink:#a5ddb0;--part-ink:#f1d18d;--fail-ink:#f2aba4;--retest-ink:#c3c9f7;--todo-ink:#a3ada8;
+  --h1:#7cc4b3;--h2:#a7c585;--h3:#e2b04a;--h4:#b49ae0;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917;--surface:#1c2220;--sunk:#232a27;--line:#323a37;--ink:#e6ebe8;--muted:#a3ada8;--faint:#7c8682;
+  --accent:#7cc4b3;--accent-ink:#0f1f1b;--accent-soft:#1f3631;
+  --pass:#5cb36f;--part:#e2b04a;--fail:#e2685d;--retest:#8b96ec;--todo:#3b4440;
+  --pass-soft:#1d3323;--part-soft:#3a2f14;--fail-soft:#3d2120;--retest-soft:#262b4d;--todo-soft:#262d2a;
+  --pass-ink:#a5ddb0;--part-ink:#f1d18d;--fail-ink:#f2aba4;--retest-ink:#c3c9f7;--todo-ink:#a3ada8;
+  --h1:#7cc4b3;--h2:#a7c585;--h3:#e2b04a;--h4:#b49ae0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:17px;letter-spacing:.04em}
+.tabs{display:flex;gap:4px}
+.tab{border:0;background:transparent;padding:6px 14px;border-radius:999px;color:var(--muted);font-weight:500}
+.tab[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tools label{font-size:13px;color:var(--muted)}
+select,input[type=text],input[type=email],input[type=password],textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:38px}
+textarea{width:100%;resize:vertical}
+.err{color:var(--fail-ink);font-size:13px}
+main{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:20px 110px}
+.bottom{display:none}
+@media (max-width:719px){
+  .tabs{display:none}
+  .tools{margin-left:0;width:100%}
+  .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottom .tab{flex:1;padding:10px 0;font-size:15px}
+}
+h1{font-size:22px;margin:0;text-wrap:balance}
+h2{font-size:16px;margin:0}
+.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.banner{background:var(--part-soft);color:var(--part-ink);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-size:14px}
+.banner.info{background:var(--accent-soft);color:var(--ink)}
+.vhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.vhead .tag{font-size:12px;padding:2px 10px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.vhead .tag.open{background:var(--pass-soft);color:var(--pass-ink)}
+.part-title{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}
+.part-title .eyebrow{font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:719px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font-size:28px;font-weight:700;line-height:1.2}
+.stat .s{font-size:12px;color:var(--faint)}
+.up{color:var(--fail-ink)} .down{color:var(--pass-ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media (max-width:719px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.overview{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px}
+@media (max-width:719px){.overview{grid-template-columns:minmax(0,1fr)}}
+.ctrls{display:flex;gap:8px;margin-bottom:12px}
+.ctrls select{flex:1;min-width:0}
+.donut-wrap{display:flex;gap:16px;align-items:center}
+.donut-wrap svg{width:150px;height:150px;flex:none}
+.legend{display:grid;gap:4px;font-size:14px}
+.legend div{display:flex;align-items:center;gap:8px}
+.sw{width:11px;height:11px;border-radius:3px;flex:none}
+.bars{display:grid;gap:2px}
+.brow{display:grid;grid-template-columns:118px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:5px 6px;border:0;border-radius:6px;background:transparent;text-align:left;width:100%}
+.brow:hover{background:var(--sunk)}
+.brow[aria-pressed="true"]{background:var(--accent-soft)}
+.brow .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code{display:inline-block;min-width:1.6em;font-family:var(--f-mono);font-weight:500;color:var(--accent)}
+.bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--todo-soft)}
+.bar span{display:block;height:100%}
+.bar.tall{height:22px}
+.pct{font-size:13px;color:var(--muted);text-align:right}
+.hint{font-size:13px;color:var(--faint)}
+.kvrow{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.kvrow:first-of-type{border-top:0}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:500;border-top:0}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.row-list{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.trow{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 14px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;width:100%}
+.trow:first-child{border-top:0}
+button.trow:hover{background:var(--sunk)}
+.trow .t{min-width:0}
+.trow .t b{font-weight:500;display:block}
+.trow .t span{font-size:12px;color:var(--faint)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;font-weight:500}
+.chip.carried{opacity:1;background:transparent;border:1px solid currentColor}
+.st-pass{background:var(--pass-soft);color:var(--pass-ink)}
+.st-part{background:var(--part-soft);color:var(--part-ink)}
+.st-fail{background:var(--fail-soft);color:var(--fail-ink)}
+.st-retest{background:var(--retest-soft);color:var(--retest-ink)}
+.st-todo{background:var(--todo-soft);color:var(--todo-ink)}
+.st-lock,.st-na{background:transparent;color:var(--faint);border:1px dashed var(--line)}
+.badge{font-size:11px;padding:1px 7px;border-radius:4px;font-weight:500;white-space:nowrap}
+.b-req{background:var(--ink);color:var(--bg)}
+.b-smp{border:1px solid var(--ink);color:var(--ink)}
+.b-reg{background:var(--fail);color:#fff}
+.b-new{background:var(--accent-soft);color:var(--accent)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;display:grid;gap:8px}
+.cat:hover{border-color:var(--accent)}
+.cat .h{display:flex;align-items:baseline;gap:8px}
+.cat .h b{font-size:16px}
+.cat .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.back{border:0;background:transparent;color:var(--accent);padding:4px 0;font-weight:500;margin-bottom:8px}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:500;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{min-height:32px;padding:4px 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.flag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--part-soft);color:var(--part-ink)}
+.flag.ok{background:var(--pass-soft);color:var(--pass-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kv{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;font-size:14px;margin:12px 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:8px 18px;min-height:40px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{color:var(--faint);cursor:not-allowed;text-decoration:line-through}
+.opts{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.opts label{font-size:13px;color:var(--muted);margin-right:6px}
+.cp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.yn{display:flex;gap:6px}
+.yn button{width:46px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:18px;font-weight:700;color:var(--muted)}
+.yn button.y[aria-pressed="true"]{background:var(--pass);border-color:var(--pass);color:#fff}
+.yn button.n[aria-pressed="true"]{background:var(--fail);border-color:var(--fail);color:#fff}
+.yn button.k[aria-pressed="true"]{background:var(--retest);border-color:var(--retest);color:#fff}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--part-soft);color:var(--part-ink);border-radius:8px;padding:6px 10px;font-size:14px}
+.hrow.voided{opacity:.55}
+.hrow.voided .l1 .chip{text-decoration:line-through}
+.mainfail{display:flex;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.mainfail input{width:20px;height:20px}
+.savebar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.verdict{font-size:14px;font-weight:500;padding:4px 12px;border-radius:999px}
+.msg{font-size:13px;min-height:1.2em}
+.msg.ok{color:var(--pass-ink)} .msg.bad{color:var(--fail-ink)}
+.edit-row{display:flex;gap:6px;margin-top:6px}
+.edit-row input{flex:1;min-width:0}
+.hrow{padding:10px 0;border-top:1px solid var(--line);font-size:14px;display:grid;gap:4px}
+.hrow .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hrow .l2{color:var(--muted);font-size:13px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:859px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.bar span{transition:width .3s}}
+.help{display:grid;gap:12px;max-width:760px}
+.help section{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.help h2{margin-bottom:8px}
+.help p,.help li{font-size:15px;line-height:1.7;margin:4px 0}
+.help ol,.help ul{padding-left:1.3em;margin:6px 0}
+.help td{white-space:normal}
+.tour-mask{position:fixed;inset:0;z-index:20;background:rgba(10,14,12,.45)}
+.tour-hl{position:relative;z-index:21;outline:3px solid var(--accent);outline-offset:4px;border-radius:8px;background:var(--surface)}
+.top:has(.tour-hl),.bottom:has(.tour-hl){z-index:21}
+.tour-card{position:fixed;z-index:22;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tour-card h2{font-size:17px;margin-bottom:6px}
+.tour-card p{margin:0 0 12px;font-size:15px;line-height:1.65}
+.tour-card .nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tour-card .step{font-size:12px;color:var(--faint)}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+</head><body>
+<header class="top"><div class="top-in">
+  <div class="brand">經選測試台</div>
+  <nav class="tabs" aria-label="主要區塊">
+    <button class="tab" data-go="home">總狀態</button>
+    <button class="tab" data-go="tests">驗收</button>
+    <button class="tab" data-go="help">說明</button>
+  </nav>
+  <div class="tools">
+    <label for="vsel">版本</label><select id="vsel"><option>讀取中…</option></select>
+    <label for="who">測試員</label>
+    <select id="who"><option value="沛沛">沛沛</option><option value="多比">多比</option><option value="蘿蔔">蘿蔔</option><option value="__other">其他…</option></select>
+    <input type="text" id="whoName" placeholder="輸入你的名字" hidden style="width:130px">
+    <span class="err" id="whoErr"></span>
+    <button class="btn small" id="tbSignOut" hidden>登出</button>
+  </div>
+</div></header>
+
+<main id="app"><div class="empty">正在讀取驗收資料…</div></main>
+
+<nav class="bottom" aria-label="主要區塊">
+  <button class="tab" data-go="home">總狀態</button>
+  <button class="tab" data-go="tests">驗收</button>
+    <button class="tab" data-go="help">說明</button>
+</nav>
+
+<script>
+const ST={pass:['通過','var(--pass)'],part:['部分通過','var(--part)'],fail:['失敗','var(--fail)'],retest:['需重測','var(--retest)'],todo:['未測','var(--todo)']};
+const COUNTED=['pass','part','fail','retest','todo'];
+const DEV={pc:'電腦',m:'手機'};
+const MEMBER={'沛沛':'沛沛','多比':'小陳','蘿蔔':'蘿蔔'};
+const HOW=[['盤點時','var(--h1)'],['修別的問題時','var(--h2)'],['驗收時','var(--h3)'],['新需求','var(--h4)']];
+const PST=[['已完成','var(--pass)'],['進行中','var(--part)'],['延後驗收','var(--retest)'],['持續進行','var(--h2)'],['不處理','var(--faint)'],['未開始','var(--todo)']];
+const S={cats:[],records:[],voids:new Map(),versions:[],prs:[],db:null,dbState:'loading',ver:null,
+  view:'home',scope:'all',dev:'pc',cat:null,test:null,draft:null,editing:false,editText:[],msg:'',msgOk:true,confirm:null};
+
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+
+/* ---------- 測試員 ---------- */
+const whoSel=document.getElementById('who'),whoName=document.getElementById('whoName'),whoErr=document.getElementById('whoErr');
+(function(){const w=store.get('tester');if(!w)return;
+  if(['沛沛','多比','蘿蔔'].includes(w))whoSel.value=w;else{whoSel.value='__other';whoName.hidden=false;whoName.value=w}})();
+whoSel.onchange=()=>{const o=whoSel.value==='__other';whoName.hidden=!o;whoErr.textContent='';if(o)whoName.focus();else store.set('tester',whoSel.value)};
+whoName.oninput=()=>{whoErr.textContent='';if(whoName.value.trim())store.set('tester',whoName.value.trim())};
+function tester(){if(whoSel.value!=='__other')return whoSel.value;const n=whoName.value.trim();if(!n){whoErr.textContent='先填你的名字';whoName.focus();return null}return n}
+
+/* ---------- 版本 ---------- */
+const vSel=document.getElementById('vsel');
+function V(n){return S.versions.find(v=>v.n===n)}
+function vName(v){return v?`${v.label}（${v.date}）`:''}
+function fillVersions(){
+  if(!S.versions.length){vSel.innerHTML='<option>尚無版本</option>';return}
+  if(S.ver==null||!V(S.ver))S.ver=S.versions[S.versions.length-1].n;
+  vSel.innerHTML=[...S.versions].reverse().map(v=>`<option value="${v.n}" ${v.n===S.ver?'selected':''}>${esc(vName(v))}${v.open?'・驗收中':''}</option>`).join('');
+}
+vSel.onchange=()=>{S.ver=+vSel.value;S.draft=null;S.editing=false;S.msg='';render()};
+
+/* ---------- 狀態計算 ---------- */
+function allTests(){return S.cats.flatMap(c=>c.tests.map(t=>({...t,cat:c.code})))}
+function findTest(id){for(const c of S.cats){const t=c.tests.find(x=>x.id===id);if(t)return{c,t}}return null}
+const inVer=(t,n)=>(t.since||1)<=n;
+function ts(r){return r.ts||Date.parse((r.date||'2026-10-01')+'T00:00:00')||0}
+/* 撤銷不刪資料：另存一筆 kind:'void' 指向被撤銷的紀錄，計算狀態時跳過它（withVoided＝紀錄區要顯示已撤銷的） */
+function entries(t,dev,n,withVoided){
+  const list=S.records.filter(r=>r.kind!=='void'&&r.test===t.id&&r.device===dev&&r.ver===n&&(withVoided||!S.voids.has(r._id)));
+  const b=t.base?.[String(n)]?.[dev];
+  if(b)list.push({...b,kind:'run',imported:true,device:dev,test:t.id,ver:n});
+  return list.sort((a,b)=>ts(b)-ts(a));
+}
+function scopeOf(t,n){const v=V(n);if(!v||v.scope?.type==='all')return 'all';if(v.scope?.required?.[t.id]||carriedOver(t,n))return 'req';if(v.scope?.sample?.includes(t.id))return 'smp';return 'out'}
+/* 第 3 版起：上一版結束時還是「未測」或「需重測」的，自動列入本版必測（第 2 版驗收已開始，不回頭改它的範圍） */
+const CARRY_FROM=3;
+function carriedOver(t,n){
+  if(n<CARRY_FROM||!inVer(t,n-1))return false;
+  return ['pc','m'].some(d=>{const p=status(t,d,n-1);return p&&!p.carried&&['todo','retest'].includes(p.st)});
+}
+function reqReason(t,n){const r=V(n)?.scope?.required?.[t.id];if(r)return r;return carriedOver(t,n)?'上一版結束時還沒測完（未測或需重測），自動延續到本版':''}
+function status(t,dev,n){
+  if(!inVer(t,n))return null;
+  if(t.na?.[dev])return{st:'na'};
+  const e=entries(t,dev,n)[0];
+  if(e)return{st:e.status};
+  if(n>1&&scopeOf(t,n)==='out'){const p=status(t,dev,n-1);if(p&&['pass','part','fail'].includes(p.st))return{st:p.st,carried:true}}
+  const st=parseInt(t.stage,10);
+  if(!isNaN(st)&&st>(V(n)?.completedStage??0))return{st:'lock'};
+  return{st:'todo'};
+}
+function isRegression(t,dev,n){if(n<2)return false;const a=status(t,dev,n-1),b=status(t,dev,n);return a?.st==='pass'&&b&&!b.carried&&['fail','part'].includes(b.st)}
+function chip(s,label){
+  if(!s)return '';const name={pass:'通過',part:'部分',fail:'失敗',retest:'需重測',todo:'未測',lock:'還不能測',na:'不適用'}[s.st];
+  return `<span class="chip st-${s.st}${s.carried?' carried':''}" title="${s.carried?'未重測，沿用上一版':''}">${label?esc(label)+' ':''}${name}${s.carried?'（沿用）':''}</span>`;
+}
+function tally(tests,dev,n){const c={pass:0,part:0,fail:0,retest:0,todo:0},x={lock:0,carried:0};
+  for(const t of tests){const s=status(t,dev,n);if(!s)continue;if(s.st in c){c[s.st]++;if(s.carried)x.carried++}else if(s.st==='lock')x.lock++}return{c,x}}
+const rate=c=>pct(c.pass,sum(c));
+
+/* ---------- 畫面 ---------- */
+const app=document.getElementById('app');
+function go(v,extra={}){Object.assign(S,{view:v,confirm:null},extra);if(v!=='record'){S.draft=null;S.editing=false}S.msg='';render();window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go,{cat:null,test:null}));
+
+function render(){
+  const area=S.view==='home'?'home':S.view==='help'?'help':'tests';
+  if(S.view==='help'){document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go==='help')));app.innerHTML=vHelp();bind();return}
+  document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===area)));
+  if(S.dbState==='loading'){app.innerHTML='<div class="empty">正在讀取驗收資料…</div>';return}
+  if(['login','notMember','config'].includes(S.dbState)){app.innerHTML=loginHtml();bindLogin();return}
+  let banner=S.dbState==='none'?'<div class="banner">目前連不上資料庫，請檢查網路後重新整理。</div>':'';
+  if(!S.cats.length||!S.versions.length){app.innerHTML=banner+'<div class="empty"><h2>還沒有驗收資料</h2><p>每一版快照產出後，由 Claude 匯入成一個驗收版本，這裡就會出現問題與測試。</p></div>';return}
+  app.innerHTML=banner+({home:vHome,tests:vCats,cat:vCat,record:vRecord}[S.view]||vHome)();
+  bind();
+}
+
+function donut(parts,center,sub){
+  const total=parts.reduce((a,p)=>a+p[0],0),R=52,L=2*Math.PI*R;let off=0,h='';
+  if(!total)h=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--todo-soft)" stroke-width="20"/>`;
+  for(const[v,col]of parts){if(!v)continue;const l=v/total*L;
+    h+=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${col}" stroke-width="20" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=l}
+  return `<svg viewBox="0 0 140 140" role="img" aria-label="${esc(sub)} ${esc(center)}">${h}<text x="70" y="73" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ink)" font-family="var(--f-body)">${esc(center)}</text><text x="70" y="93" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-body)">${esc(sub)}</text></svg>`;
+}
+function sbar(parts,cls=''){const t=parts.reduce((a,p)=>a+p[0],0)||1;return `<div class="bar ${cls}">${parts.map(([v,col])=>v?`<span style="width:${v/t*100}%;background:${col}"></span>`:'').join('')}</div>`}
+const tbar=c=>sbar(COUNTED.filter(k=>k!=='todo').map(k=>[c[k],ST[k][1]]).concat([[c.todo,'transparent']]));
+const delta=(a,b,goodDown)=>{if(b==null)return '';const d=a-b;if(!d)return '<span class="hint">與上一版相同</span>';const up=d>0;return `<span class="${(up!==!!goodDown)?'down':'up'}">${up?'＋':'－'}${Math.abs(d)}</span> <span class="hint">vs 上一版</span>`};
+
+function problemStats(v){
+  const P=v?.problems||[];const by=k=>P.filter(p=>p.status===k).length;
+  const done=by('已完成');return{P,total:P.length,done,rate:pct(done,P.length),byStatus:PST.map(([k,c])=>[by(k),c,k])};
+}
+function testStats(n){const all=allTests().filter(t=>inVer(t,n));return{pc:tally(all,'pc',n),m:tally(all,'m',n),all}}
+function regressions(n){return allTests().filter(t=>inVer(t,n)).flatMap(t=>['pc','m'].filter(d=>isRegression(t,d,n)).map(d=>({t,d})))}
+
+function vHome(){
+  const v=V(S.ver),pv=V(S.ver-1),ps=problemStats(v),pps=pv?problemStats(pv):null;
+  const newIds=pv?ps.P.filter(p=>!pv.problems.some(q=>q.id===p.id)):ps.P.filter(p=>p.how!=='盤點時');
+  const howAll=HOW.map(([k,c])=>[ps.P.filter(p=>p.how===k).length,c,k]);
+  const howNew=HOW.map(([k,c])=>[newIds.filter(p=>p.how===k).length,c,k]);
+  const devNew=['電腦','手機','不分'].map(d=>[d,newIds.filter(p=>p.device===d).length]);
+  const ts_=testStats(S.ver),pts=pv?testStats(S.ver-1):null;
+  const regs=regressions(S.ver);
+  const scoped=S.scope==='all'?ts_.all:ts_.all.filter(t=>t.cat===S.scope);
+  const{c,x}=tally(scoped,S.dev,S.ver);
+  const reqT=v.scope?.type==='all'?null:ts_.all.filter(t=>scopeOf(t,S.ver)!=='out');
+  const reqDone=reqT?reqT.filter(t=>['pc','m'].every(d=>{const s=status(t,d,S.ver);return !s||['na','lock'].includes(s.st)||entries(t,d,S.ver).length})).length:null;
+  const cats=[...new Set(S.cats.map(k=>k.code))];
+  return `
+  <div class="vhead"><h1>${esc(vName(v))}</h1><span class="tag ${v.open?'open':''}">${v.open?'驗收進行中':'已結束'}</span>
+    ${v.commit?`<span class="hint mono">資料來源 ${esc(v.commit)}</span>`:''}</div>
+  ${v.note?`<div class="banner info">${esc(v.note)}</div>`:''}
+
+  <div class="part-title" id="ptProblems"><span class="eyebrow">一、問題（來自快照）</span></div>
+  <div class="stats">
+    <div class="stat"><div class="k">問題總數</div><div class="v mono">${ps.total}</div><div class="s">${pps?delta(ps.total,pps.total,true):'起點'}</div></div>
+    <div class="stat"><div class="k">已完成</div><div class="v mono">${ps.done}</div><div class="s">${pps?delta(ps.done,pps.done,false):''}</div></div>
+    <div class="stat"><div class="k">修繕率</div><div class="v mono">${ps.rate}</div><div class="s">已完成 ÷ 問題總數</div></div>
+    <div class="stat"><div class="k">${pv?'本版新增':'盤點後新增'}</div><div class="v mono">${newIds.length}</div><div class="s">${pv?'和上一版比較':'原始盤點 '+(ps.total-newIds.length)+' 個'}</div></div>
+  </div>
+  <div class="panel grid2">
+    <div>
+      <h2 style="margin-bottom:10px">問題狀態</h2>
+      ${sbar(ps.byStatus.map(([n,c])=>[n,c]),'tall')}
+      <div style="margin-top:10px">${ps.byStatus.map(([n,c,k])=>`<div class="kvrow"><span><span class="sw" style="background:${c};display:inline-block;margin-right:8px"></span>${k}</span><span class="mono">${n}</span></div>`).join('')}</div>
+    </div>
+    <div>
+      <h2 style="margin-bottom:10px">怎麼發現的 ${v.howDraft?'<span class="flag" style="font-weight:400">AI 初稿，待沛沛確認</span>':''}</h2>
+      <div class="hint" style="margin-bottom:4px">全部 ${ps.total} 個</div>${sbar(howAll.map(([n,c])=>[n,c]),'tall')}
+      <div class="hint" style="margin:10px 0 4px">${pv?'本版新增':'盤點後新增'} ${newIds.length} 個</div>${sbar(howNew.map(([n,c])=>[n,c]),'tall')}
+      <div style="margin-top:10px">${HOW.map(([k,c],i)=>`<div class="kvrow"><span><span class="sw" style="background:${c};display:inline-block;margin-right:8px"></span>${k}</span><span class="mono">${howAll[i][0]}<span class="hint">（新增 ${howNew[i][0]}）</span></span></div>`).join('')}</div>
+      <div class="hint" style="margin-top:8px">新增的在哪個裝置發現：${devNew.map(([d,n])=>`${d} ${n}`).join('・')}</div>
+    </div>
+  </div>
+  ${newIds.length?`<details class="panel"><summary><b>${pv?'本版新增的問題':'盤點後新增的問題'}</b> <span class="hint">${newIds.length} 個</span></summary>
+    <div class="tbl-wrap" style="margin-top:10px"><table><tr><th>編號</th><th>問題</th><th>怎麼發現的</th><th>裝置</th><th>狀態</th></tr>
+    ${newIds.map(p=>`<tr><td class="mono">${esc(p.id)}</td><td style="white-space:normal;min-width:220px">${esc(p.title)}</td><td>${esc(p.how)}</td><td>${esc(p.device)}</td><td>${esc(p.status)}</td></tr>`).join('')}</table></div></details>`:''}
+
+  <div class="part-title" id="ptTests"><span class="eyebrow">二、驗收（測試結果）</span>${v.scope?.type==='all'?'<span class="hint">本版全部測試都在範圍內</span>':`<span class="hint">必測＋抽查 ${reqT.length} 項，已完成 ${reqDone}</span>`}</div>
+  <div class="stats">
+    <div class="stat"><div class="k">電腦通過率</div><div class="v mono">${rate(ts_.pc.c)}</div><div class="s">${ts_.pc.c.pass} / ${sum(ts_.pc.c)} 項${pts?'・上一版 '+rate(pts.pc.c):''}</div></div>
+    <div class="stat"><div class="k">手機通過率</div><div class="v mono">${rate(ts_.m.c)}</div><div class="s">${ts_.m.c.pass} / ${sum(ts_.m.c)} 項${pts?'・上一版 '+rate(pts.m.c):''}</div></div>
+    <div class="stat"><div class="k">部分通過</div><div class="v mono">${ts_.pc.c.part+ts_.m.c.part}</div><div class="s">電腦 ${ts_.pc.c.part}・手機 ${ts_.m.c.part}</div></div>
+    <div class="stat"><div class="k">回歸</div><div class="v mono">${S.ver>1?regs.length:'—'}</div><div class="s">${S.ver>1?'上一版通過、本版失敗':'第 1 版沒有上一版可比'}</div></div>
+  </div>
+  <div class="panel overview">
+    <div>
+      <div class="ctrls">
+        <select id="scope" aria-label="範圍"><option value="all">全部頁面</option>${S.cats.map(k=>`<option value="${k.code}" ${S.scope===k.code?'selected':''}>${k.code} ${esc(k.name)}</option>`).join('')}</select>
+        <select id="dev" aria-label="裝置"><option value="pc" ${S.dev==='pc'?'selected':''}>電腦</option><option value="m" ${S.dev==='m'?'selected':''}>手機</option></select>
+      </div>
+      <div class="donut-wrap">${donut(COUNTED.map(k=>[c[k],ST[k][1]]),rate(c),'通過率')}
+        <div class="legend">${COUNTED.map(k=>`<div><span class="sw" style="background:${ST[k][1]}"></span>${ST[k][0]} <span class="mono">${c[k]}</span></div>`).join('')}
+        <div class="hint">共 ${sum(c)} 項${x.lock?`・另有 ${x.lock} 項還不能測`:''}${x.carried?`・其中 ${x.carried} 項沿用上一版`:''}</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="hint" style="margin-bottom:6px">各頁狀態（${DEV[S.dev]}）・點一列看該頁，再點一次回全部</div>
+      <div class="bars">${S.cats.map(k=>{const kc=tally(k.tests,S.dev,S.ver).c;return `<button class="brow" data-scope="${k.code}" aria-pressed="${S.scope===k.code}"><span class="nm"><span class="code">${k.code}</span> ${esc(k.name)}</span>${tbar(kc)}<span class="pct mono">${rate(kc)}</span></button>`}).join('')}</div>
+      ${S.scope!=='all'?`<div style="margin-top:10px"><button class="btn small" data-opencat="${S.scope}">看 ${S.scope} ${esc(S.cats.find(k=>k.code===S.scope)?.name)} 的測試 →</button></div>`:''}
+    </div>
+  </div>
+  ${S.ver>1?`<div class="panel"><h2 style="margin-bottom:8px">回歸清單 <span class="hint">${regs.length} 項</span></h2>
+    ${regs.length?regs.map(({t,d})=>`<div class="kvrow"><span><span class="mono">${t.id}</span> ${esc(t.title)}</span><span>${chip(status(t,d,S.ver),DEV[d])}</span></div>`).join(''):'<div class="hint">沒有上一版通過、這一版失敗的項目。</div>'}</div>`:''}
+
+  <div class="part-title"><span class="eyebrow">三、各類別</span></div>
+  <div class="panel tbl-wrap" style="margin-top:0"><table>
+    <tr><th>類別</th><th class="n">問題</th><th class="n">已完成</th><th class="n">修繕率</th><th class="n">測試</th><th class="n">電腦通過</th><th class="n">手機通過</th></tr>
+    ${S.cats.map(k=>{const P=ps.P.filter(p=>p.cat===k.code),d=P.filter(p=>p.status==='已完成').length,ts2=k.tests.filter(t=>inVer(t,S.ver));
+      return `<tr><td><span class="code">${k.code}</span> ${esc(k.name)}</td><td class="n">${P.length}</td><td class="n">${d}</td><td class="n">${pct(d,P.length)}</td><td class="n">${ts2.length}</td><td class="n">${rate(tally(ts2,'pc',S.ver).c)}</td><td class="n">${rate(tally(ts2,'m',S.ver).c)}</td></tr>`}).join('')}
+  </table></div>
+  ${S.versions.length>1?vCompare():`<div class="panel"><h2>版本比較</h2><p class="hint" style="margin:6px 0 0">建立第 2 版後，這裡會並排比較各版的問題數、修繕率、通過率與回歸。</p></div>`}`;
+}
+
+function vCompare(){
+  const rows=S.versions.map(v=>{const p=problemStats(v),t=testStats(v.n);return{v,p,t,r:v.n>1?regressions(v.n).length:null}});
+  return `<div class="part-title"><span class="eyebrow">四、版本比較</span></div><div class="panel tbl-wrap" style="margin-top:0"><table>
+    <tr><th>版本</th><th class="n">問題</th><th class="n">新增</th><th class="n">已完成</th><th class="n">修繕率</th><th class="n">電腦通過率</th><th class="n">手機通過率</th><th class="n">回歸</th></tr>
+    ${rows.map((x,i)=>`<tr><td>${esc(vName(x.v))}</td><td class="n">${x.p.total}</td><td class="n">${i?x.p.P.filter(p=>!rows[i-1].v.problems.some(q=>q.id===p.id)).length:'—'}</td><td class="n">${x.p.done}</td><td class="n">${x.p.rate}</td><td class="n">${rate(x.t.pc.c)}</td><td class="n">${rate(x.t.m.c)}</td><td class="n">${x.r??'—'}</td></tr>`).join('')}
+  </table></div>`;
+}
+
+function badges(t){
+  const s=scopeOf(t,S.ver),v=V(S.ver);let h='';
+  if(s==='req')h+=`<span class="badge b-req" title="${esc(reqReason(t,S.ver))}">必測</span>`;
+  if(s==='smp')h+='<span class="badge b-smp">抽查</span>';
+  if((t.since||1)===S.ver&&S.ver>1)h+='<span class="badge b-new">本版新增</span>';
+  if(['pc','m'].some(d=>isRegression(t,d,S.ver)))h+='<span class="badge b-reg">回歸</span>';
+  return h;
+}
+function vCats(){
+  const v=V(S.ver);
+  return `<div class="head"><div><div class="eyebrow">驗收・${esc(vName(v))}</div><h1>選一個類別</h1></div></div>
+  ${v.open?'':'<div class="banner info">這一版已結束，只能查看。新的驗收要等下一版快照匯入後開始。</div>'}
+  <div class="cats">${S.cats.map(k=>{const ts2=k.tests.filter(t=>inVer(t,S.ver)),pc=tally(ts2,'pc',S.ver).c,m=tally(ts2,'m',S.ver).c,req=ts2.filter(t=>['req','smp'].includes(scopeOf(t,S.ver))).length;
+    return `<button class="cat" data-opencat="${k.code}">
+      <div class="h"><span class="code">${k.code}</span><b>${esc(k.name)}</b></div>
+      ${tbar(pc)}
+      <div class="meta"><span>${ts2.length} 項${v.scope?.type!=='all'?`・必測抽查 ${req}`:''}・電腦 ${rate(pc)}・手機 ${rate(m)}</span><span class="flag ${k.cpConfirmed?'ok':''}">${k.cpConfirmed?'檢查點已確認':'檢查點初稿'}</span></div>
+    </button>`}).join('')}</div>`;
+}
+
+function vCat(){
+  const k=S.cats.find(x=>x.code===S.cat);if(!k)return vCats();
+  const ts2=k.tests.filter(t=>inVer(t,S.ver));
+  return `<button class="back" data-go2="tests">← 所有類別</button>
+  <div class="head"><div><div class="eyebrow">${esc(vName(V(S.ver)))}・類別 ${k.code}</div><h1>${esc(k.name)}</h1></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="flag ${k.cpConfirmed?'ok':''}">${k.cpConfirmed?'檢查點已確認':'檢查點為 AI 初稿'}</span>
+      <button class="btn small" id="cpConfirm">${k.cpConfirmed?'改回初稿':'確認本類別檢查點'}</button>
+    </div></div>
+  <div class="row-list">${ts2.map(t=>`<button class="trow" data-open="${t.id}">
+    <span class="mono">${t.id}</span>
+    <span class="t"><b>${esc(t.title)} ${badges(t)}</b><span>${esc(t.block)}・${esc(t.src)}${t.prob?'・對應 '+esc(t.prob):''}・${t.cps.length} 個檢查點</span></span>
+    <span class="chips">${chip(status(t,'pc',S.ver),'電腦')}${chip(status(t,'m',S.ver),'手機')}</span></button>`).join('')}</div>
+  <p class="msg ${S.msgOk?'ok':'bad'}">${esc(S.msg)}</p>`;
+}
+
+function verdict(t,d){
+  if(d.mainFail)return{st:'fail',txt:'失敗（主要功能不能用）'};
+  const vals=t.cps.map(c=>d.res[c.id]);const done=vals.filter(v=>v!==undefined).length,ok=vals.filter(v=>v===true).length,n=t.cps.length;
+  const skip=vals.filter(v=>v==='skip').length,bad=vals.filter(v=>v===false).length,more=skip?`，△ ${skip} 項沒測到`:'';
+  if(done<n)return{st:null,txt:`還有 ${n-done} 個檢查點沒點`};
+  if(ok===n)return{st:'pass',txt:'通過'};
+  /* 有 △ 但沒有 ✗：測過的都正常，只是還有沒測到的，整項算需重測 */
+  if(skip&&!bad)return{st:'retest',txt:`需重測：✓ ${ok}/${n}${more}`};
+  if(ok===0)return{st:'fail',txt:`失敗 0/${n}${more}`};
+  return{st:'part',txt:`部分通過 ${ok}/${n}${more}`};
+}
+
+function vRecord(){
+  const f=findTest(S.test);if(!f)return vCats();const{c:k,t}=f;const v=V(S.ver);
+  if(!S.draft||S.draft.test!==t.id){const dev=t.na?.[S.dev]?(S.dev==='pc'?'m':'pc'):S.dev;S.draft={test:t.id,dev,res:{},mainFail:false,note:'',pr:S.prs[0]?String(S.prs[0].pr):'local'}}
+  const d=S.draft,vd=verdict(t,d),reason=reqReason(t,S.ver);
+  const hist=S.versions.flatMap(vv=>['pc','m'].flatMap(x=>entries(t,x,vv.n,true))).sort((a,b)=>(b.ver-a.ver)||ts(b)-ts(a));
+  const cps=S.editing
+    ?S.editText.map((x,i)=>`<div class="edit-row"><input type="text" id="cpe${i}" value="${esc(x)}" aria-label="檢查點 ${i+1}"><button class="btn small ghost" data-cpdel="${i}">刪除</button></div>`).join('')+
+      `<div class="savebar"><button class="btn small" id="cpAdd">＋ 加一個檢查點</button><span><button class="btn small ghost" id="cpCancel">取消</button> <button class="btn small primary" id="cpSave">儲存檢查點</button></span></div>`
+    :t.cps.map(c=>`<div class="cp"><span>${esc(c.text)}</span>${v.open?`<span class="yn">
+      <button class="y" data-cp="${c.id}" data-v="1" aria-pressed="${d.res[c.id]===true}" aria-label="過">✓</button>
+      <button class="n" data-cp="${c.id}" data-v="0" aria-pressed="${d.res[c.id]===false}" aria-label="不過">✗</button>
+      <button class="k" data-cp="${c.id}" data-v="2" aria-pressed="${d.res[c.id]==='skip'}" aria-label="這次沒測到" title="這次沒測到，之後要重測">△</button></span>`:''}</div>`).join('');
+  return `<button class="back" data-opencat="${k.code}">← ${k.code} ${esc(k.name)}</button>
+  <div class="head"><div><div class="eyebrow mono">${t.id}・${esc(t.block)}・${esc(t.src)}</div><h1>${esc(t.title)} ${badges(t)}</h1></div>
+    <div class="chips">${chip(status(t,'pc',S.ver),'電腦')}${chip(status(t,'m',S.ver),'手機')}</div></div>
+  <div class="two">
+    <div class="card">
+      ${reason?`<div class="banner" style="margin-bottom:8px">必測原因：${esc(reason)}</div>`:''}
+      <dl class="kv"><dt>操作步驟</dt><dd>${esc(t.steps)}</dd><dt>原預期結果</dt><dd>${esc(t.expect)}</dd>${t.prob?`<dt>對應問題</dt><dd class="mono">${esc(t.prob)}</dd>`:''}<dt>可測階段</dt><dd>${esc(t.stage)}</dd></dl>
+      ${v.open?`<div class="opts">
+        <span><label>裝置</label><span class="seg">${['pc','m'].map(x=>`<button data-dev2="${x}" aria-pressed="${d.dev===x}" ${t.na?.[x]?'disabled title="此裝置不適用"':''}>${DEV[x]}</button>`).join('')}</span></span>
+        <span><label for="pr">測的程式版本</label><select id="pr">${S.prs.map((x,i)=>`<option value="${x.pr}" ${d.pr===String(x.pr)?'selected':''}>#${x.pr} ${esc(x.title.replace(/^\w+:\s*/,''))}${i===0?'（最新）':''}</option>`).join('')}<option value="local" ${d.pr==='local'?'selected':''}>還沒合併（本機預覽）</option></select></span>
+      </div>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+        <h2>檢查點 <span class="flag ${k.cpConfirmed?'ok':''}" style="font-weight:400">${k.cpConfirmed?'已確認':'AI 初稿'}</span></h2>
+        ${S.editing?'':'<button class="btn small ghost" id="cpEdit">編輯檢查點</button>'}
+      </div>
+      <div style="margin-top:8px">${cps}</div>
+      ${S.editing||!v.open?'':`
+      <label class="mainfail"><input type="checkbox" id="mainFail" ${d.mainFail?'checked':''}> 主要功能就不能用（直接判失敗）</label>
+      <label for="note" class="hint">備註（失敗或部分通過時寫發生什麼事）</label>
+      <textarea id="note" rows="3" placeholder="例：iPhone Safari 上高亮沒出現，Android 正常">${esc(d.note)}</textarea>
+      <div class="savebar">
+        <span class="verdict ${vd.st?'st-'+vd.st:'st-todo'}">${esc(vd.txt)}</span>
+        ${S.confirm==='flag'
+          ?`<span class="confirm" role="alert">確定把 ${['pc','m'].filter(x=>!t.na?.[x]).map(x=>DEV[x]).join('、')} 都標成需重測？<button class="btn small ghost" data-cancel>取消</button><button class="btn small primary" id="flagYes">確定標記</button></span>`
+          :`<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="flag">標記需重測</button><button class="btn primary" id="save">儲存這次結果</button></span>`}
+      </div>`}
+      ${!v.open?'<p class="hint">這一版已結束，只能查看。</p>':''}
+      <p class="msg ${S.msgOk?'ok':'bad'}" role="status">${esc(S.msg)}</p>
+    </div>
+    <div class="card">
+      <h2>各版紀錄 <span class="hint">${hist.length} 筆</span></h2>
+      <div style="margin-top:8px">${hist.length?hist.map(histRow).join(''):'<div class="empty">還沒有紀錄</div>'}</div>
+    </div>
+  </div>`;
+}
+
+/* 紀錄區的一筆：驗收中的版本可以撤銷（要再按一次確定），已撤銷的淡化並寫明誰撤銷 */
+function histRow(h){
+  const marks=h.cps?h.cps.filter(x=>x.ok!==true).map(x=>(x.ok===false?'✗ ':'△ ')+x.text):[];
+  const voidRec=h._id?S.voids.get(h._id):null;
+  const canUndo=h._id&&!voidRec&&!h.imported&&V(h.ver)?.open;
+  let undo='';
+  if(canUndo)undo=S.confirm==='undo:'+h._id
+    ?`<span class="confirm" role="alert">撤銷這筆？<button class="btn small ghost" data-cancel>取消</button><button class="btn small primary" data-undoyes="${esc(h._id)}">確定撤銷</button></span>`
+    :`<button class="btn small ghost" data-undo="${esc(h._id)}">撤銷</button>`;
+  const score=['part','retest','fail'].includes(h.status)&&h.x!=null?`<span class="mono hint">${h.x}/${h.y}${h.z?`・△${h.z}`:''}</span>`:'';
+  return `<div class="hrow${voidRec?' voided':''}"><div class="l1"><span class="badge b-smp">${esc(V(h.ver)?.label||'')}</span>${chip({st:h.status},DEV[h.device])}${score}<span class="hint">${esc(h.date||'')}・${esc(h.tester||'未記錄')}${h.pr?'・'+(h.pr==='local'?'本機':'#'+esc(h.pr)):''}${h.imported?'・快照匯入':''}</span>${undo}</div>
+    ${voidRec?`<div class="l2">已撤銷（${esc(voidRec.date||'')}・${esc(voidRec.tester||'未記錄')}），不算進狀態</div>`:''}
+    ${h.kind==='retest'?'<div class="l2">標記為需重測</div>':''}${marks.length?`<div class="l2">${marks.map(esc).join('<br>')}</div>`:''}${h.note?`<div class="l2">${esc(h.note)}</div>`:''}</div>`;
+}
+
+/* ---------- 使用說明 ---------- */
+function vHelp(){
+  const row=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`;
+  return `<div class="head"><div><div class="eyebrow">使用說明</div><h1>經選測試台怎麼用</h1></div><button class="btn" id="tourAgain">重看導覽</button></div>
+  <div class="help">
+  <section><h2>這是什麼</h2>
+    <p>每產出一版問題快照，就在這裡做一次<b>驗收</b>：確認這段時間修好了多少、有沒有前面好了後面又壞掉的（回歸）。每一版的結果都會留下來，可以互相比較，專題報告也會用到。</p>
+    <p>日常找問題、邊修邊測，照樣用沛沛的 Excel；這裡只在一段時期結束時使用。</p></section>
+  <section><h2>版本是什麼</h2>
+    <ul><li>一版＝一份快照，例如「第 1 版（2026-10-12）」。右上角「版本」選單切換。</li>
+    <li><b>驗收中</b>的版本才能新增紀錄；<b>已結束</b>的版本只能查看。</li>
+    <li>新版不會覆蓋舊版：每一版的問題和紀錄分開保存。匯入新版時上一版會結束，上一版沒測完的項目會自動變成新版的必測。</li>
+    <li>問題和測試的編號跨版本不變，所以能看出同一項在每一版的變化。</li></ul></section>
+  <section><h2>怎麼驗收</h2>
+    <ol><li>右上角選<b>測試員</b>（選「其他」要填名字）。</li>
+    <li>版本選「驗收中」的那一版。</li>
+    <li>點「<b>驗收</b>」→ 選類別。標<b>必測</b>、<b>抽查</b>的是這次要測的；顯示「（沿用）」的可以不測。</li>
+    <li>點一個測試，選<b>裝置</b>和<b>測的程式版本</b>（PR 編號）。</li>
+    <li>照操作步驟做，每個檢查點按 <b>✓</b>（過）、<b>✗</b>（不過）或 <b>△</b>（這次沒測到，之後要重測）；整個功能都不能用就勾「主要功能就不能用」。再按一次同一顆可以取消。</li>
+    <li>有問題寫在備註，按「<b>儲存這次結果</b>」。</li>
+    <li>知道某頁改過、但現在沒空測，就按「<b>標記需重測</b>」，再按「確定標記」。</li>
+    <li><b>按錯了</b>：右邊「各版紀錄」每一筆旁邊有「<b>撤銷</b>」，按下後再按「確定撤銷」。撤銷的紀錄會淡化保留、不算進狀態；已結束的版本不能撤銷。</li></ol></section>
+  <section><h2>狀態的意思</h2><div class="tbl-wrap"><table>
+    ${row(chip({st:'pass'}),'檢查點全部 ✓')}
+    ${row(chip({st:'part'}),'有 ✓ 也有 ✗（可能另有 △），紀錄會顯示幾個過、共幾個')}
+    ${row(chip({st:'fail'}),'全部 ✗，或勾了「主要功能就不能用」')}
+    ${row(chip({st:'retest'}),'有人標記需重測；或測過的檢查點都 ✓、但有 △ 沒測到')}
+    ${row(chip({st:'todo'}),'這一版、這個裝置還沒有紀錄')}
+    ${row(chip({st:'lock'}),'要等某個階段完成才能測，不算進統計')}
+    ${row(chip({st:'na'}),'這個裝置不用測，不算進統計')}
+    ${row(chip({st:'pass',carried:true}),'不在本版必測或抽查範圍，沿用上一版結果')}
+  </table></div><p>狀態由網站依檢查點自動判定，測試員不用自己選。</p></section>
+  <section><h2>測試上的標記</h2><div class="tbl-wrap"><table>
+    ${row('<span class="badge b-req">必測</span>','本版一定要測：本版新增、上一版之後修過、上一版失敗或部分通過、被標需重測。第 3 版起，上一版結束時還是「未測」或「需重測」的也會自動列入。點標記可看原因')}
+    ${row('<span class="badge b-smp">抽查</span>','每個類別抽 1～2 項上一版通過的，用來抓回歸')}
+    ${row('<span class="badge b-new">本版新增</span>','這一版才加入的測試')}
+    ${row('<span class="badge b-reg">回歸</span>','上一版通過、這一版失敗或部分通過')}
+  </table></div></section>
+  <section><h2>總狀態頁看什麼</h2>
+    <ul><li><b>一、問題</b>：來自快照的問題總數、已完成、修繕率（已完成 ÷ 問題總數）、怎麼發現的。</li>
+    <li><b>二、驗收</b>：電腦與手機通過率、回歸數。點右邊某一頁的長條，左邊圓環就換成那一頁。</li>
+    <li><b>三、各類別</b>、<b>四、版本比較</b>：各類別與各版並排比較。</li></ul></section>
+  <section><h2>常見問題</h2>
+    <ul><li><b>每次驗收前先看右上角「測試員」是不是你</b>：網站靠這個選單記錄是誰測的。選擇會記在這台裝置的瀏覽器；多人共用同一台電腦時，換人要重選。</li>
+    <li><b>按儲存出現「權限不能寫入」</b>：你登入的帳號不在測試台成員名單裡，請蘿蔔把你的帳號加進名單。</li>
+    <li><b>沒有 ✓ ✗ 按鈕</b>：你看的是已結束的版本，切到「驗收中」的版本。</li>
+    <li><b>檢查點不對或少一項</b>：在測試頁按「編輯檢查點」修改；整個類別確認好後，在類別頁按「確認本類別檢查點」。</li></ul></section>
+  </div>`;
+}
+
+/* ---------- 導覽 ---------- */
+const TOUR=[
+  {t:'歡迎使用經選測試台',p:'這裡是版本驗收網站：每一版問題快照做一次驗收，結果會留下來互相比較。花 30 秒看一下怎麼用。'},
+  {view:'home',sel:'#vsel',t:'版本',p:'一版＝一份快照。在這裡切換要看哪一版；「驗收中」的版本才能新增紀錄。'},
+  {view:'home',sel:'.tools select#who',t:'測試員',p:'驗收前先選你是誰，選「其他」要填名字。下次會記住。'},
+  {view:'home',sel:'#ptProblems',t:'一、問題',p:'來自快照：問題總數、已完成、修繕率，以及問題是怎麼被發現的。'},
+  {view:'home',sel:'#ptTests',t:'二、驗收',p:'電腦和手機的通過率、回歸數；下方圓環和各頁長條可以點選切換。'},
+  {view:'tests',sel:'.cats',t:'驗收區',p:'選類別後點一個測試，每個檢查點按 ✓、✗ 或 △（沒測到），再按「儲存這次結果」；按錯可在紀錄區撤銷。標「必測」「抽查」的是這次要測的。'},
+  {nav:'help',t:'說明在這裡',p:'狀態、標記的意思和常見問題都在「說明」。隨時可以在說明頁按「重看導覽」。'}
+];
+let tourI=-1,tourEls=null;
+function visibleNav(go){return [...document.querySelectorAll(`[data-go="${go}"]`)].find(b=>b.offsetParent!==null)}
+function tourClear(){document.querySelectorAll('.tour-hl').forEach(e=>e.classList.remove('tour-hl'))}
+function tourShow(){
+  tourClear();const s=TOUR[tourI];
+  if(s.view&&S.view!==s.view){S.view=s.view;S.cat=null;S.test=null;render()}
+  const el=s.nav?visibleNav(s.nav):s.sel?document.querySelector(s.sel):null;
+  if(el){el.classList.add('tour-hl');el.scrollIntoView({block:'center',behavior:'smooth'})}
+  tourEls.card.innerHTML=`<h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><div class="nav"><button class="btn small ghost" id="tourSkip">略過</button><span class="step mono">${tourI+1} / ${TOUR.length}</span><span>${tourI?'<button class="btn small" id="tourPrev">上一步</button> ':''}<button class="btn small primary" id="tourNext">${tourI===TOUR.length-1?'完成':'下一步'}</button></span></div>`;
+  document.getElementById('tourSkip').onclick=tourEnd;
+  document.getElementById('tourNext').onclick=()=>{if(tourI===TOUR.length-1)tourEnd();else{tourI++;tourShow()}};
+  const pv=document.getElementById('tourPrev');if(pv)pv.onclick=()=>{tourI--;tourShow()};
+  document.getElementById('tourNext').focus();
+}
+function startTour(){
+  if(tourEls)return;
+  const mask=document.createElement('div');mask.className='tour-mask';
+  const card=document.createElement('div');card.className='tour-card';card.setAttribute('role','dialog');card.setAttribute('aria-label','導覽');
+  document.body.append(mask,card);tourEls={mask,card};tourI=0;tourShow();
+}
+function tourEnd(){tourClear();if(tourEls){tourEls.mask.remove();tourEls.card.remove();tourEls=null}store.set('tourDone','1');go('home')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tourEls)tourEnd()});
+
+function bind(){
+  const $=id=>document.getElementById(id);
+  $('tourAgain')&&($('tourAgain').onclick=startTour);
+  $('scope')&&($('scope').onchange=e=>{S.scope=e.target.value;render()});
+  $('dev')&&($('dev').onchange=e=>{S.dev=e.target.value;render()});
+  app.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{S.scope=S.scope===b.dataset.scope?'all':b.dataset.scope;render()});
+  app.querySelectorAll('[data-opencat]').forEach(b=>b.onclick=()=>go('cat',{cat:b.dataset.opencat}));
+  app.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>go('record',{test:b.dataset.open}));
+  app.querySelectorAll('[data-dev2]').forEach(b=>b.onclick=()=>{S.draft.dev=b.dataset.dev2;S.dev=b.dataset.dev2;S.msg='';render()});
+  app.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const v={'1':true,'0':false,'2':'skip'}[b.dataset.v];S.draft.res[b.dataset.cp]=S.draft.res[b.dataset.cp]===v?undefined:v;S.msg='';render()});
+  $('pr')&&($('pr').onchange=e=>S.draft.pr=e.target.value);
+  $('note')&&($('note').oninput=e=>S.draft.note=e.target.value);
+  $('mainFail')&&($('mainFail').onchange=e=>{S.draft.mainFail=e.target.checked;S.msg='';render()});
+  $('save')&&($('save').onclick=saveRun);
+  $('flag')&&($('flag').onclick=()=>{S.confirm='flag';S.msg='';render()});
+  $('flagYes')&&($('flagYes').onclick=flagRetest);
+  app.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{S.confirm=null;render()});
+  app.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{S.confirm='undo:'+b.dataset.undo;S.msg='';render()});
+  app.querySelectorAll('[data-undoyes]').forEach(b=>b.onclick=()=>undoRecord(b.dataset.undoyes));
+  $('cpConfirm')&&($('cpConfirm').onclick=toggleConfirm);
+  $('cpEdit')&&($('cpEdit').onclick=()=>{S.editing=true;S.editText=findTest(S.test).t.cps.map(c=>c.text);render()});
+  const syncEdit=()=>{S.editText=S.editText.map((_,i)=>$('cpe'+i)?.value??'')};
+  $('cpAdd')&&($('cpAdd').onclick=()=>{syncEdit();S.editText.push('');render();$('cpe'+(S.editText.length-1))?.focus()});
+  app.querySelectorAll('[data-cpdel]').forEach(b=>b.onclick=()=>{syncEdit();S.editText.splice(+b.dataset.cpdel,1);render()});
+  $('cpCancel')&&($('cpCancel').onclick=()=>{S.editing=false;render()});
+  $('cpSave')&&($('cpSave').onclick=()=>{syncEdit();saveCps()});
+}
+
+/* ---------- 寫入 ---------- */
+function say(m,ok){S.msg=m;S.msgOk=ok;S.confirm=null;render()}
+function failMsg(e){return e?.code==='none'?'目前連不上資料庫，無法儲存。':e?.code==='invalid_argument'?'目前的帳號不是測試台成員，不能寫入，請通知蘿蔔。':e?.code==='quota_exceeded'?'資料庫已滿，請通知蘿蔔。':'沒存成功，請再試一次。'}
+async function addRecord(data){if(!S.db)throw{code:'none'};return S.db.collection('records').add(data)}
+async function saveRun(){
+  const who=tester();if(!who)return;
+  const{t}=findTest(S.test),d=S.draft,v=verdict(t,d);
+  if(!V(S.ver)?.open)return say('這一版已結束，不能再新增紀錄。',false);
+  if(t.na?.[d.dev])return say('這個裝置不適用，不用測。',false);
+  if(!v.st)return say('每個檢查點都要點 ✓、✗ 或 △，或勾「主要功能就不能用」。',false);
+  /* ok：true＝✓、false＝✗、null＝△ 沒測到 */
+  const cps=t.cps.map(c=>({id:c.id,text:c.text,ok:typeof d.res[c.id]==='boolean'?d.res[c.id]:null}));
+  const rec={ver:S.ver,test:t.id,cat:t.id[0],device:d.dev,kind:'run',status:v.st,cps,x:cps.filter(c=>c.ok===true).length,y:cps.length,z:cps.filter(c=>c.ok===null).length,mainFail:d.mainFail,pr:d.pr,tester:who,member:MEMBER[who]||who,date:today(),note:d.note.trim(),ts:Date.now()};
+  try{await addRecord(rec);S.draft={...d,res:{},mainFail:false,note:''};say(`已儲存：${DEV[d.dev]}・${v.txt}。按錯了可以在右邊紀錄按「撤銷」。`,true)}catch(e){say(failMsg(e),false)}
+}
+async function undoRecord(id){
+  const who=tester();if(!who)return;
+  const r=S.records.find(x=>x._id===id);
+  if(!r||S.voids.has(id))return say('這筆已經撤銷過了。',false);
+  if(!V(r.ver)?.open)return say('這一版已結束，不能再撤銷。',false);
+  try{await addRecord({ver:r.ver,test:r.test,cat:r.cat,device:r.device,kind:'void',voids:id,tester:who,member:MEMBER[who]||who,date:today(),ts:Date.now()});
+    say(`已撤銷 ${DEV[r.device]} 的這筆紀錄。`,true)}catch(e){say(failMsg(e),false)}
+}
+async function flagRetest(){
+  const who=tester();if(!who)return;
+  if(!V(S.ver)?.open)return say('這一版已結束，不能再新增紀錄。',false);
+  const{t}=findTest(S.test);const devs=['pc','m'].filter(x=>!t.na?.[x]);
+  try{for(const dv of devs)await addRecord({ver:S.ver,test:t.id,cat:t.id[0],device:dv,kind:'retest',status:'retest',tester:who,member:MEMBER[who]||who,pr:S.draft?.pr||'',date:today(),note:'',ts:Date.now()});
+    say(`已把 ${devs.map(x=>DEV[x]).join('、')} 標成需重測。`,true)}catch(e){say(failMsg(e),false)}
+}
+async function saveCps(){
+  const texts=S.editText.map(x=>x.trim()).filter(Boolean);
+  if(!texts.length)return say('至少要留一個檢查點。',false);
+  const{c:k,t}=findTest(S.test);let next=t.cpNext||t.cps.length+1;
+  const old=[...t.cps];const cps=texts.map(x=>{const i=old.findIndex(o=>o.text===x);if(i>=0)return old.splice(i,1)[0];return{id:'k'+(next++),text:x}});
+  const tests=k.tests.map(z=>z.id===t.id?{...z,cps,cpNext:next}:z);
+  try{if(!S.db)throw{code:'none'};await S.db.doc('cats/'+k.code).update({tests});S.editing=false;if(S.draft)S.draft.res={};say('檢查點已更新。',true)}catch(e){say(failMsg(e),false)}
+}
+async function toggleConfirm(){
+  const k=S.cats.find(x=>x.code===S.cat);
+  try{if(!S.db)throw{code:'none'};await S.db.doc('cats/'+k.code).update({cpConfirmed:!k.cpConfirmed});say(k.cpConfirmed?'已改回初稿。':'已標記本類別檢查點確認完成。',true)}catch(e){say(failMsg(e),false)}
+}
+
+render();
+/* ---------- 連線：經選助手 Supabase（4-S） ----------
+   測試台資料存在 testbench_docs 一張表，照 collection 分四類；
+   這裡做一層「轉接」，讓下面原本的寫法（collection().onSnapshot、add、doc().update）不用改。 */
+const TB_TABLE='testbench_docs';
+let sb=null;
+function tbId(){const a='abcdefghijklmnopqrstuvwxyz0123456789';let s='';const r=crypto.getRandomValues(new Uint8Array(20));for(const b of r)s+=a[b%a.length];return s}
+function makeDb(client){
+  const cache={cats:new Map(),records:new Map(),versions:new Map(),meta:new Map()};
+  const listeners=[];
+  const snapOf=(col,order)=>{let rows=[...cache[col].entries()].map(([id,data])=>({id,data:()=>data}));
+    if(order)rows.sort((a,b)=>(a.data()[order]??0)-(b.data()[order]??0));return{docs:rows}};
+  const notify=col=>{for(const l of listeners)if(l.col===col)l.fire()};
+  async function loadAll(){
+    const{data,error}=await client.from(TB_TABLE).select('collection,doc_id,data');
+    if(error)throw error;
+    for(const m of Object.values(cache))m.clear();
+    for(const row of data||[])if(cache[row.collection])cache[row.collection].set(row.doc_id,row.data);
+    for(const col of Object.keys(cache))notify(col);
+  }
+  function subscribe(){
+    client.channel('testbench-docs').on('postgres_changes',{event:'*',schema:'public',table:TB_TABLE},p=>{
+      const row=p.new&&p.new.collection?p.new:null;if(!row||!cache[row.collection])return;
+      cache[row.collection].set(row.doc_id,row.data);notify(row.collection);
+    }).subscribe();
+    // 分頁切回來時重讀一次，補上離開期間可能漏掉的更新
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll().catch(()=>{})});
+  }
+  const collection=col=>({
+    orderBy(field){return{onSnapshot:(cb,err)=>{listeners.push({col,fire:()=>cb(snapOf(col,field))});cb(snapOf(col,field))}}},
+    onSnapshot(cb,err){listeners.push({col,fire:()=>cb(snapOf(col))});cb(snapOf(col))},
+    async add(data){const id=tbId();const{error}=await client.from(TB_TABLE).insert({collection:col,doc_id:id,data});
+      if(error)throw tbErr(error);cache[col].set(id,data);notify(col);return{id}}
+  });
+  const doc=path=>{const[col,id]=path.split('/');return{
+    onSnapshot(cb,err){const fire=()=>{const d=cache[col].get(id);cb({exists:!!d,data:()=>d})};listeners.push({col,fire});fire()},
+    async update(patch){const{error}=await client.rpc('testbench_patch_doc',{p_collection:col,p_doc_id:id,p_patch:patch});
+      if(error)throw tbErr(error);const cur=cache[col].get(id)||{};cache[col].set(id,{...cur,...patch});notify(col)}
+  }};
+  return{collection,doc,loadAll,subscribe};
+}
+// 把 Supabase 的錯誤轉成畫面看得懂的種類（沿用原本 failMsg 的代碼）
+function tbErr(e){const m=String(e?.message||'');if(e?.code==='42501'||/row-level security|not allowed/i.test(m))return{code:'invalid_argument'};
+  if(/fetch|network/i.test(m))return{code:'none'};return e}
+
+function loginHtml(){
+  if(S.dbState==='config')return'<div class="empty"><h2>測試台還沒設定好</h2><p>找不到資料庫連線設定（config.js），請通知蘿蔔。</p></div>';
+  if(S.dbState==='notMember')return`<div class="empty"><h2>這個帳號不是測試台成員</h2><p>目前登入：${esc(S.authEmail||'')}<br>請蘿蔔把你的帳號加進測試台成員名單，或換一個帳號。</p><p><button class="btn" id="tbLogout">登出換帳號</button></p></div>`;
+  return`<div class="empty login"><h2>登入經選測試台</h2><p>用你的經選助手帳號登入（只有測試台成員看得到資料）。</p>
+    <form id="tbLogin" style="display:grid;gap:8px;max-width:320px;margin:16px auto;text-align:left">
+      <input type="email" id="tbEmail" placeholder="Email" autocomplete="username" required>
+      <input type="password" id="tbPass" placeholder="密碼" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">登入</button>
+      <button class="btn" type="button" id="tbGoogle">用 Google 登入</button>
+      <span class="err" id="tbErr">${esc(S.authErr||'')}</span>
+    </form></div>`;
+}
+function bindLogin(){
+  const f=document.getElementById('tbLogin');
+  if(f)f.onsubmit=async ev=>{ev.preventDefault();S.authErr='';
+    const{error}=await sb.auth.signInWithPassword({email:tbEmail.value.trim(),password:tbPass.value});
+    if(error){S.authErr='登入失敗：帳號或密碼不對。';render()}};
+  const g=document.getElementById('tbGoogle');
+  if(g)g.onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  const o=document.getElementById('tbLogout');
+  if(o)o.onclick=()=>sb.auth.signOut();
+}
+
+let tbStarted=false;
+async function startData(session){
+  if(tbStarted)return;
+  S.authEmail=session.user.email;
+  const{data:mine,error:me}=await sb.from('testbench_members').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(me||!mine){S.dbState='notMember';render();return}
+  tbStarted=true;S.dbState='loading';render();
+  const db=makeDb(sb);
+  try{await db.loadAll()}catch(e){S.dbState='none';render();return}
+  db.subscribe();
+  S.db=db;let ready=0;const done=()=>{if(++ready>=3&&S.dbState==='loading'){S.dbState='ok';render();if(!store.get('tourDone')&&S.versions.length)setTimeout(startTour,400)}};
+  const onErr=()=>{S.dbState='none';render()};
+  db.collection('cats').orderBy('order').onSnapshot(s=>{S.cats=s.docs.map(x=>x.data());done();soft()},onErr);
+  db.collection('records').onSnapshot(s=>{S.records=s.docs.map(x=>({...x.data(),_id:x.id}));
+    S.voids=new Map(S.records.filter(r=>r.kind==='void').map(r=>[r.voids,r]));done();soft()},onErr);
+  db.collection('versions').orderBy('n').onSnapshot(s=>{S.versions=s.docs.map(x=>x.data());fillVersions();done();soft()},onErr);
+  db.doc('meta/prs').onSnapshot(s=>{if(s.exists){S.prs=[...s.data().list].sort((a,b)=>b.pr-a.pr);soft()}},()=>{});
+  const lo=document.getElementById('tbSignOut');if(lo){lo.hidden=false;lo.onclick=()=>sb.auth.signOut()}
+}
+
+function soft(){if(S.dbState!=='ok'||S.editing||tourEls)return;if(document.activeElement?.matches('textarea,input[type=text]'))return;render()}
+(async()=>{
+  const cfg=window.TB_CONFIG;
+  if(!cfg||!cfg.url||!cfg.key||!window.supabase){S.dbState='config';render();return}
+  sb=window.supabase.createClient(cfg.url,cfg.key);
+  sb.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT'){location.reload();return}
+    if(session)startData(session).catch(()=>{S.dbState='none';render()});
+  });
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){S.dbState='login';render()}
+})();
+
+</script>
+
+</body></html>
