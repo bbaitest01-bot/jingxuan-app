@@ -72,3 +72,6 @@ tool/product_catalog/.venv/
 __pycache__/
 tool/benefit_plans/.cache/
 tool/benefit_items/.cache/
+
+# 4-S 測試台：連線設定由 Vercel 建置產生，不進 repo
+testbench/config.js
